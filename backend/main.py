@@ -13,11 +13,18 @@ import shutil
 import tempfile
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from dotenv import load_dotenv
+
+# --- Load environment variables FIRST (before importing rag_engine) ---
+# rag_engine.py reads env vars as module-level constants at import time,
+# so .env must be loaded before that import executes.
+_env_path = Path(__file__).parent / ".env"
+load_dotenv(dotenv_path=_env_path, override=True)
 
 from database import init_db, get_db, Assistant, ChatMessage
 from schemas import (
@@ -29,9 +36,6 @@ from schemas import (
     UploadResponse,
 )
 from rag_engine import process_and_store_file, query_rag, delete_assistant_documents
-
-# --- Load environment variables ---
-load_dotenv()
 
 # --- Logging ---
 logging.basicConfig(level=logging.INFO)

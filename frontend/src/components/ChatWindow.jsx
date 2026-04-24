@@ -96,7 +96,9 @@ export default function ChatWindow({ assistant }) {
       {/* Upload Panel */}
       {showUpload && (
         <div className="px-6 py-4 border-b border-surface-800/60 animate-fade-in">
-          <FileUpload assistantId={assistant.id} onUploadComplete={() => setShowUpload(false)} />
+          <FileUpload assistantId={assistant.id} onUploadComplete={() => {
+            setTimeout(() => setShowUpload(false), 3000);
+          }} />
         </div>
       )}
 

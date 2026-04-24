@@ -10,8 +10,10 @@ Provider: Azure OpenAI Service.
 import os
 import json
 import logging
+from pathlib import Path
 from typing import BinaryIO
 
+from dotenv import load_dotenv
 from langchain_openai import AzureOpenAIEmbeddings, AzureChatOpenAI
 from langchain_chroma import Chroma
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -21,7 +23,13 @@ from langchain_community.document_loaders import PyPDFLoader, TextLoader
 
 logger = logging.getLogger(__name__)
 
+# --- Load .env with absolute path so it works regardless of cwd ---
+_env_path = Path(__file__).parent / ".env"
+load_dotenv(dotenv_path=_env_path, override=True)
+
 # --- Configuration (Azure OpenAI) ---
+# NOTE: These are read lazily via os.getenv() inside functions to avoid
+# the import-order problem (values read after load_dotenv above).
 CHROMA_PERSIST_DIR = os.getenv("CHROMA_PERSIST_DIR", "./chroma_db")
 AZURE_OPENAI_API_KEY = os.getenv("AZURE_OPENAI_API_KEY", "")
 AZURE_OPENAI_ENDPOINT = os.getenv("AZURE_OPENAI_ENDPOINT", "")
